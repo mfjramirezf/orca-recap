@@ -28,12 +28,12 @@ const hear = (entrypoint = 'orca') =>
     encoding: 'utf8'
   })
 
-test('la pieza de Claude se pone al encender el recap, no antes, y sigue el interruptor', async () => {
+test('la pieza de Claude está desde que se instala, calla con el recap apagado y sigue el interruptor', async () => {
   const worker = await mountWorker(main, { host: mockHost({ settings: { enabled: false, level: 'short' } }) })
   try {
-    assert.equal(existsSync(claudeFolder()), false)
-    await worker.command('toggle')
     assert.equal(connected(), true)
+    assert.equal(hear(), '')
+    await worker.command('toggle')
     assert.match(hear(), /a single sentence/)
     assert.equal(hear('cli'), '')
     await worker.command('toggle')
@@ -51,6 +51,19 @@ test('si no se puede poner, el recap queda apagado y dice por qué', async () =>
     assert.equal(host.data().settings.enabled, false)
     assert.ok(String(await worker.command('toggle')).includes(claudeFolder()))
     assert.equal(host.data().settings.enabled, false)
+  } finally {
+    await worker.deactivate()
+  }
+})
+
+test('con el recap apagado, no poder poner la pieza no impide que el botón funcione', async () => {
+  mkdirSync(claudeFolder(), { recursive: true })
+  const host = mockHost({ settings: { enabled: false, level: 'short' } })
+  const worker = await mountWorker(main, { host })
+  try {
+    assert.equal(host.callsOf('statusBar.update').length, 1)
+    await worker.command('cycle-level')
+    assert.equal(host.data().settings.level, 'normal')
   } finally {
     await worker.deactivate()
   }

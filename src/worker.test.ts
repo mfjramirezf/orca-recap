@@ -39,7 +39,7 @@ test('el interruptor apaga y enciende sin perder el nivel', async () => {
   const worker = await mountWith({ enabled: true, level: 'short' })
   assert.equal(await worker.command('toggle'), 'Recap apagado (nivel breve al encenderlo)')
   assert.deepEqual(saved(), { enabled: false, level: 'short' })
-  assert.equal(await worker.command('toggle'), 'Recap encendido, nivel breve. Rige en los chats que abras desde ahora.')
+  assert.equal(await worker.command('toggle'), 'Recap encendido, nivel breve. Rige desde tu próximo mensaje. Si un chat ya estaba abierto cuando instalaste Recap, reábrelo.')
   assert.deepEqual(saved(), { enabled: true, level: 'short' })
   await worker.deactivate()
 })

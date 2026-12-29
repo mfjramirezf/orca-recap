@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { OrcaWorkerApi } from 'orca/worker'
-import { connect, shownFolder, updateConnection } from './claude'
+import { connect, shownFolder } from './claude'
 import { fill } from './locale.ts'
 import { messagesFor } from './messages'
 import { chosenLocale, describe, hint, label, look, nextLevel, stateOwner, toState, writeState, type RecapState } from './state'
@@ -55,18 +55,23 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     }
   }
 
-  /** Encender pone la pieza de Claude, si falta. Devuelve por qué no se pudo; null si está. */
-  const prepare = async (state: RecapState): Promise<string | null> => {
-    const failure = state.enabled ? await connect() : null
+  /**
+   * Pone la pieza de Claude, o la actualiza. Va también con el recap apagado: Claude carga sus plugins al
+   * abrir el chat, así que solo si ya está ahí se puede encender a mitad de una conversación.
+   * Devuelve por qué no se pudo; null si está.
+   */
+  const prepare = async (): Promise<string | null> => {
+    const failure = await connect()
     if (failure === null) return null
     return failure === 'node-missing' ? say.nodeMissing : fill(say.folderTaken, { path: shownFolder() })
   }
   /** Lo que dicen los ajustes; si no se puede cumplir, el recap queda apagado también ahí. */
   const applySettings = async (): Promise<void> => {
     const state = await readState()
-    const failure = await prepare(state)
+    const failure = await prepare()
     if (failure === null) return publish(state)
     orca.log(failure)
+    if (!state.enabled) return publish(state)
     await publish({ ...state, enabled: false })
     await orca.settings.set('enabled', false)
   }
@@ -75,7 +80,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     enqueue(async () => {
       const before = await readState()
       const state = { ...before, enabled: !before.enabled }
-      const failure = await prepare(state)
+      const failure = state.enabled ? await prepare() : null
       if (failure !== null) return failure
       await save(before, state, 'enabled')
       return state.enabled ? `${describe(state, say)}. ${say.reopen}` : describe(state, say)
@@ -117,10 +122,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     )
   })
 
-  await enqueue(async () => {
-    updateConnection()
-    await applySettings()
-  })
+  await enqueue(applySettings)
 }
 
 /** Sin plugin no hay interruptor a la vista, así que el recap también se apaga. */

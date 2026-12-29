@@ -3,8 +3,8 @@
   "manifestVersion": 2,
   "id": "recap",
   "name": "Recap",
-  "version": "0.13.1",
-  "description": "Claude ends its replies in the chat with a short recap: where the work stands and what comes next, at three levels of detail. One click in the status bar changes the level, two turn it on or off. In 11 languages.",
+  "version": "0.14.0",
+  "description": "Claude ends its replies in the chat with a short recap: where the work stands and what comes next, at three levels of detail. One click in the status bar changes the level, two turn it on or off, even in the middle of a chat. Installing it adds a small Claude Code plugin, silent until you turn the recap on. In 11 languages.",
   "author": {
     "name": "Marcos Ramírez F.",
     "url": "https://github.com/mfjramirezf"
@@ -64,7 +64,7 @@
       {
         "key": "enabled",
         "title": "End Claude's replies with a recap",
-        "description": "Adds a small Claude Code plugin in ~/.claude/skills/orca-recap. Applies to chats opened afterwards.",
+        "description": "Applies from your next message. It works through a small Claude Code plugin in ~/.claude/skills/orca-recap.",
         "type": "boolean",
         "default": false
       },
