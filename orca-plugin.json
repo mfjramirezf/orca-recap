@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "recap",
   "name": "Recap",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "Claude ends its replies in the chat with a short recap: where the work stands and what comes next, at three levels of detail. One click in the status bar changes the level, two turn it on or off. In 11 languages.",
   "author": {
     "name": "Marcos Ramírez F.",

@@ -97,6 +97,18 @@ test('si el archivo no se puede escribir, el ajuste no cambia', async () => {
   assert.deepEqual(readdirSync(folder).filter((name) => name !== 'skills'), ['recap.json'])
 })
 
+test('si el ajuste no se puede guardar, el recap vuelve a como estaba', async () => {
+  const host = mockHost({ settings: { enabled: false, level: 'normal', language: 'es' } })
+  const refuse = async () => { throw new Error('sin espacio') }
+  const worker = await mountWorker({
+    default: (orca) => main.default({ ...orca, settings: { ...orca.settings, set: refuse } }),
+    deactivate: main.deactivate
+  }, { host })
+  await assert.rejects(worker.command('toggle'))
+  assert.deepEqual(saved(), { enabled: false, level: 'normal' })
+  await worker.deactivate()
+})
+
 test('la palabra de la barra cambia con el nivel', () => {
   assert.equal(label({ enabled: true, level: 'short' }), 'Rec.p')
   assert.equal(label({ enabled: true, level: 'normal' }), 'Recap')

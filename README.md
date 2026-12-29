@@ -12,7 +12,8 @@ where the work stands and what comes next.
 - **Three levels**: one sentence, two sentences, or a few bullets with the goal, what is done and what is pending.
 - **One button in the status bar**: a click changes the level (`Rec.p` short, `Recap` normal, `Recaap` detailed), a
   double-click turns it on or off. Off until you turn it on.
-- **Only when it helps**: replies that used tools or moved a task forward carry it. A direct answer does not.
+- **Only when it helps**: replies that used tools or moved a task forward carry it. A direct answer, or
+  one whose exact format you set, does not.
 - **In your language**: the recap follows the conversation; the button comes in the 11 languages of Orca.
 
 ## Install
@@ -27,7 +28,8 @@ The button uses your computer's language; choose another in the plugin's setting
 ## What it does on your computer
 
 - **Claude**: Orca plugins cannot talk to Claude, so turning the recap on adds a small Claude Code plugin in
-  `~/.claude/skills/orca-recap`. Your Claude settings are not touched. On each message in an Orca chat, that plugin
+  `~/.claude/skills/orca-recap`. Your Claude settings are not touched. Recap manages that folder: edits made
+  there are overwritten. On each message in an Orca chat, that plugin
   tells Claude that you want the recap and how long.
 - **Tokens**: that note and the lines Claude adds to its replies use tokens. Turned off, it uses none.
 - **Data**: the switch and the level live in `~/.orca-recap`. The plugin sends nothing anywhere.
@@ -44,11 +46,13 @@ chat and deletes itself.
 - The reply was a direct answer, without tools: those carry no recap.
 - Hooks are disabled (`disableAllHooks`) or restricted by your organization: Recap cannot work around that.
 - You use a custom `CLAUDE_CONFIG_DIR` outside Orca's own profiles: copy `~/.claude/skills/orca-recap` to its `skills` folder.
+  Copy it again after each update.
 
 ## Development
 
 TypeScript with no build step. `npm install`, `orca plugin types .`, then `npm run typecheck`, `orca plugin test .`
-and `orca plugin validate .`. `src/claude.ts` is shared with [Hilo](https://github.com/mfjramirezf/orca-hilo), and
+and `orca plugin validate .`. When installed from a local folder that stays on disk, uninstalling is not
+noticed: delete `~/.claude/skills/orca-recap` yourself. `src/claude.ts` is shared with [Hilo](https://github.com/mfjramirezf/orca-hilo), and
 `src/locale.ts` with Hilo and [Loose Ends](https://github.com/mfjramirezf/orca-loose-ends): a change goes in all of them.
 
 Texts are in `src/messages.ts`. Corrections from native speakers are very welcome.

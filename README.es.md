@@ -12,7 +12,8 @@ breve: dónde quedó el trabajo y qué sigue.
 - **Tres niveles**: una frase, dos frases o unas viñetas con el objetivo, lo hecho y lo pendiente.
 - **Un botón en la barra inferior**: un clic cambia el nivel (`Rec.p` breve, `Recap` normal, `Recaap` detallado) y un doble
   clic lo enciende o lo apaga. Viene apagado.
-- **Solo cuando sirve**: lo llevan las respuestas que usaron herramientas o avanzaron una tarea. Una respuesta directa, no.
+- **Solo cuando sirve**: lo llevan las respuestas que usaron herramientas o avanzaron una tarea. Una respuesta
+  directa, o una con un formato exacto que pediste, no.
 - **En tu idioma**: el recap sigue el de la conversación; el botón está en los 11 idiomas de Orca.
 
 ## Instalar
@@ -27,7 +28,8 @@ El botón usa el idioma de tu equipo; puedes elegir otro en los ajustes del plug
 ## Qué hace en tu equipo
 
 - **Claude**: los plugins de Orca no pueden hablarle a Claude, así que al encender el recap se agrega un pequeño plugin de
-  Claude Code en `~/.claude/skills/orca-recap`. No toca tus ajustes de Claude. En cada mensaje de un chat de Orca, ese
+  Claude Code en `~/.claude/skills/orca-recap`. No toca tus ajustes de Claude. Recap administra esa carpeta: lo que
+  edites ahí se sobrescribe. En cada mensaje de un chat de Orca, ese
   plugin le dice a Claude que quieres el recap y de qué largo.
 - **Tokens**: ese aviso y las líneas que Claude agrega a sus respuestas gastan tokens. Apagado, no gasta.
 - **Datos**: el interruptor y el nivel quedan en `~/.orca-recap`. El plugin no envía nada a ninguna parte.
@@ -44,3 +46,4 @@ chat de Orca y se borra solo.
 - Era una respuesta directa, sin herramientas: esas no llevan recap.
 - Los hooks están desactivados (`disableAllHooks`) o restringidos por tu organización: Recap no puede evitarlo.
 - Usas un `CLAUDE_CONFIG_DIR` propio, fuera de los perfiles de Orca: copia `~/.claude/skills/orca-recap` a su carpeta `skills`.
+  Vuelve a copiarla después de cada actualización.

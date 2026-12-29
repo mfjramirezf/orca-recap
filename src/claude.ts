@@ -99,11 +99,19 @@ async function nodeRuns(): Promise<boolean> {
 }
 
 export async function connect(): Promise<ConnectFailure | null> {
-  if (!connected()) {
-    if (!(await nodeRuns())) return 'node-missing'
-    if (existsSync(claudeFolder()) || hasLinks()) return 'folder-taken'
+  if (connected()) {
+    copyFiles()
+    return null
   }
-  copyFiles()
+  if (!(await nodeRuns())) return 'node-missing'
+  if (existsSync(claudeFolder()) || hasLinks()) return 'folder-taken'
+  try {
+    copyFiles()
+  } catch (error) {
+    // La carpeta no existía: a medio copiar parecería ajena en el próximo intento.
+    rmSync(claudeFolder(), { recursive: true, force: true })
+    throw error
+  }
   return null
 }
 

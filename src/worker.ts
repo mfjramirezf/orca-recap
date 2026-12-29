@@ -39,12 +39,20 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     if (closed) return // `deactivate` ya dejó el recap apagado
     writeState(state, instance)
     current = state
-    await orca.host.call('statusBar.update', {
-      id: 'recap',
-      text: label(state),
-      ...look(state),
-      tooltip: hint(state, say)
-    })
+    // Si la barra no responde, el recap y el ajuste igual tienen que quedar de acuerdo.
+    await orca.host
+      .call('statusBar.update', { id: 'recap', text: label(state), ...look(state), tooltip: hint(state, say) })
+      .catch((error: unknown) => orca.log(`Could not update the status bar: ${String(error)}`))
+  }
+  /** Primero el archivo y después el ajuste; si el segundo falla, el primero vuelve atrás. */
+  const save = async (before: RecapState, state: RecapState, key: 'enabled' | 'level'): Promise<void> => {
+    await publish(state)
+    try {
+      await orca.settings.set(key, state[key])
+    } catch (error) {
+      await publish(before)
+      throw error
+    }
   }
 
   /** Encender pone la pieza de Claude, si falta. Devuelve por qué no se pudo; null si está. */
@@ -69,9 +77,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
       const state = { ...before, enabled: !before.enabled }
       const failure = await prepare(state)
       if (failure !== null) return failure
-      // Primero el archivo: si no se puede escribir, el ajuste queda como estaba.
-      await publish(state)
-      await orca.settings.set('enabled', state.enabled)
+      await save(before, state, 'enabled')
       return state.enabled ? `${describe(state, say)}. ${say.reopen}` : describe(state, say)
     })
 
@@ -79,8 +85,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     enqueue(async () => {
       const before = await readState()
       const state = { ...before, level: nextLevel(before.level) }
-      await publish(state)
-      await orca.settings.set('level', state.level)
+      await save(before, state, 'level')
       return describe(state, say)
     })
 

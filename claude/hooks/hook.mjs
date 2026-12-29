@@ -26,10 +26,13 @@ function readState() {
   }
   const state = JSON.parse(raw)
   if (typeof state?.enabled !== 'boolean' || !Object.hasOwn(LEVELS, state.level)) {
-    throw new Error(`unknown content: ${raw.slice(0, 120)}`)
+    throw new Error('unknown content')
   }
   return state
 }
+
+/** Lo que identifica a esta pieza en su manifiesto. */
+const HOMEPAGE = 'https://github.com/mfjramirezf/orca-recap'
 
 /** Si el plugin se desinstaló, esta copia se borra sola: Orca no avisa al desinstalar. */
 function removeItself() {
@@ -37,6 +40,7 @@ function removeItself() {
   const folder = dirname(dirname(process.argv[1]))
   // Con un enlace de por medio, borrar aquí borraría en otra parte.
   if (['.', '.claude-plugin', 'hooks'].some((part) => lstatSync(join(folder, part)).isSymbolicLink())) return
+  if (JSON.parse(readFileSync(join(folder, '.claude-plugin', 'plugin.json'), 'utf8')).homepage !== HOMEPAGE) return // no es la nuestra
   for (const file of ['.claude-plugin/plugin.json', 'hooks/hooks.json', 'hooks/hook.mjs']) {
     rmSync(join(folder, file), { force: true })
   }
@@ -55,6 +59,7 @@ function instruction(level) {
   return [
     `The user has the chat recap turned on, at the ${level} level.`,
     'Only replies that used tools or moved a task forward carry it: they end with a separate block that starts with "**Recap:**". A direct answer to a question, without tools, ends without a recap, and so does one that is already a summary.',
+    'A reply whose exact format the user set (only JSON, only code, a text ready to send) ends without a recap too.',
     `Its length is ${LEVELS[level]}.`,
     'The recap covers the whole session, not just the last reply, in the language of the conversation and in plain product language, without file or function names, and with what was verified kept apart from what is still to be checked.',
     'A turn that ends only to wait for a background process also ends without a recap.'
