@@ -1,54 +1,58 @@
-# Loose Ends
+# Recap
 
-A plugin for [Orca](https://github.com/stablyai/orca) that spots the workspaces you left hanging, before you forget
-why you opened them.
+A plugin for [Orca](https://github.com/stablyai/orca) that makes Claude end its replies in the chat with a short recap:
+where the work stands and what comes next.
 
 [Español](README.es.md)
 
-> **Beta.** It works and is used daily, but it is young. [Report anything odd](https://github.com/mfjramirezf/orca-loose-ends/issues).
+> **Beta.** It is young. [Report anything odd](https://github.com/mfjramirezf/orca-recap/issues).
 
-![The Loose ends panel](media/cover.png)
+![A chat reply that ends in a recap](media/cover.png)
 
-- **In the status bar**, how many workspaces have gone a full day without activity: yellow, and red from the fifth day.
-  One click opens the oldest.
-- **In the panel**, all of them, oldest first. One click opens one; the X stops reminding you until it has activity again.
-- It leaves out Orca's bots and the main folder of each repository, which is the project itself.
-- **Optional recap**: Claude ends its replies in the chat with where the work stands and what comes next, at three
-  levels of detail. Off until you turn it on.
-- **11 languages**, the same as Orca.
+- **Three levels**: one sentence, two sentences, or a few bullets with the goal, what is done and what is pending.
+- **One button in the status bar**: a click changes the level (`Rec.p` short, `Recap` normal, `Recaap` detailed), a
+  double-click turns it on or off. Off until you turn it on.
+- **Only when it helps**: replies that used tools or moved a task forward carry it. A direct answer does not.
+- **In your language**: the recap follows the conversation; the button comes in the 11 languages of Orca.
 
 ## Install
 
-In Orca, open Settings → Plugins, find **Loose Ends** and install it. Or run
-`orca plugin install mfjramirezf/orca-loose-ends`.
+1. In Orca, open Settings → Plugins, find **Recap** and install it. Or run `orca plugin install mfjramirezf/orca-recap`.
+2. Double-click **Recap** in the status bar.
+3. Open a new chat. Chats that were already open have to be reopened.
 
-The reminders work right away. For the recap, double-click **Recap** in the status bar and open a new chat; one click
-changes the level (`Rec.p` short, `Recap` normal, `Recaap` detailed). The recap needs [Node.js](https://nodejs.org) 18 or
-later and works with Claude chats on this computer (not over SSH or in WSL).
+It needs [Node.js](https://nodejs.org) 18 or later and works with Claude chats on this computer (not over SSH or in WSL).
+The button uses your computer's language; choose another in the plugin's settings.
 
 ## What it does on your computer
 
-- **Reminders**: every 10 minutes it asks Orca when each local workspace last had activity. No model is called.
-- **Recap**: Orca plugins cannot talk to Claude, so turning it on adds a small Claude Code plugin in
-  `~/.claude/skills/orca-loose-ends`. Your Claude settings are not touched. The recap adds a few lines to Claude's
-  replies, and those use tokens.
-- **Data**: your choices live in `~/.loose-ends`. The plugin sends nothing anywhere.
-- **Access**: `workspace:read` to know the last activity, `settings:own` to keep your choices and `workspace:write` to
-  open a workspace. Orca grants that last one together with renaming and hiding; the plugin only opens.
+- **Claude**: Orca plugins cannot talk to Claude, so turning the recap on adds a small Claude Code plugin in
+  `~/.claude/skills/orca-recap`. Your Claude settings are not touched. On each message in an Orca chat, that plugin
+  tells Claude that you want the recap and how long.
+- **Tokens**: that note and the lines Claude adds to its replies use tokens. Turned off, it uses none.
+- **Data**: the switch and the level live in `~/.orca-recap`. The plugin sends nothing anywhere.
+- **Access**: `settings:own`, to keep your choices.
 
 ## Remove
 
-Uninstall it from Orca. If you had turned the recap on, its Claude Code plugin notices on your next message
-in an Orca chat and deletes itself.
+Uninstall it from Orca. If you had turned the recap on, its Claude Code plugin notices on your next message in an Orca
+chat and deletes itself.
+
+## If the recap does not appear
+
+- The chat was already open when you turned it on: reopen it.
+- The reply was a direct answer, without tools: those carry no recap.
+- Hooks are disabled (`disableAllHooks`) or restricted by your organization: Recap cannot work around that.
+- You use a custom `CLAUDE_CONFIG_DIR` outside Orca's own profiles: copy `~/.claude/skills/orca-recap` to its `skills` folder.
 
 ## Development
 
 TypeScript with no build step. `npm install`, `orca plugin types .`, then `npm run typecheck`, `orca plugin test .`
-and `orca plugin validate .`. `src/claude.ts` and, in `src/panel`, `base.css`, `dom.ts`, `locale.ts` and `mount.ts` are
-shared with [Hilo](https://github.com/mfjramirezf/orca-hilo): a change goes in both.
+and `orca plugin validate .`. `src/claude.ts` is shared with [Hilo](https://github.com/mfjramirezf/orca-hilo), and
+`src/locale.ts` with Hilo and [Loose Ends](https://github.com/mfjramirezf/orca-loose-ends): a change goes in all of them.
 
 Texts are in `src/messages.ts`. Corrections from native speakers are very welcome.
 
 ## Credits
 
-[MIT](LICENSE). Icons from [Lucide](https://lucide.dev) (ISC). [Geist](https://github.com/vercel/geist-font) typeface (OFL 1.1).
+[MIT](LICENSE).

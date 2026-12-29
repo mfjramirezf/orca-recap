@@ -3,7 +3,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { installedAt, shownFolder, writeWhole } from './claude'
 import type { messagesFor } from './messages'
-import { fill } from './panel/locale.ts'
+import { fill } from './locale.ts'
 
 type Messages = ReturnType<typeof messagesFor>
 
@@ -11,11 +11,9 @@ export const LEVELS = ['short', 'normal', 'detailed'] as const
 export type Level = (typeof LEVELS)[number]
 export type RecapState = { enabled: boolean; level: Level }
 
-/** Donde este plugin guarda lo suyo; el hook lee de ahí el estado del recap. */
-export function dataPath(file: string): string {
-  return join(process.env.LOOSE_ENDS_DIR ?? join(homedir(), '.loose-ends'), file)
-}
-const statePath = () => dataPath('recap.json')
+/** El interruptor y el nivel, donde el hook los lee. */
+const statePath = () =>
+  join(process.env.ORCA_RECAP_DIR ?? join(homedir(), '.orca-recap'), 'recap.json')
 
 export function toState(settings: Record<string, unknown>): RecapState {
   const level = LEVELS.find((candidate) => candidate === settings.level) ?? 'normal'
@@ -73,14 +71,8 @@ export function look(state: RecapState): { icon: 'file-text' | 'pause'; tone: 'n
   return state.enabled ? { icon: 'file-text', tone: 'neutral' } : { icon: 'pause', tone: 'warning' }
 }
 
-/** El idioma de la barra: el último con que se abrió el panel, porque Orca solo se lo dice a él. */
-export function savedLocale(): string {
-  try {
-    return readFileSync(dataPath('locale'), 'utf8').trim()
-  } catch {
-    return Intl.DateTimeFormat().resolvedOptions().locale // el panel no se ha abierto: el del sistema
-  }
-}
-export function saveLocale(locale: string): void {
-  writeWhole(dataPath('locale'), `${locale}\n`)
+/** El idioma de los textos. Orca solo se lo dice a los paneles, y este plugin no tiene: se elige en los ajustes. */
+export function chosenLocale(settings: Record<string, unknown>): string {
+  const { language } = settings
+  return typeof language === 'string' && language !== 'auto' ? language : Intl.DateTimeFormat().resolvedOptions().locale
 }

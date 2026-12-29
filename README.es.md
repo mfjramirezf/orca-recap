@@ -1,43 +1,46 @@
-# Loose Ends
+# Recap
 
-Un plugin para [Orca](https://github.com/stablyai/orca) que detecta los espacios que dejaste a medias, antes de que
-olvides para qué los abriste.
+Un plugin para [Orca](https://github.com/stablyai/orca) que hace que Claude cierre sus respuestas en el chat con un recap
+breve: dónde quedó el trabajo y qué sigue.
 
 [English](README.md)
 
-> **Beta.** Funciona y se usa a diario, pero es nuevo. [Cuéntanos si ves algo raro](https://github.com/mfjramirezf/orca-loose-ends/issues).
+> **Beta.** Es nuevo. [Cuéntanos si ves algo raro](https://github.com/mfjramirezf/orca-recap/issues).
 
-![El panel de temas sin cerrar](media/cover.png)
+![Una respuesta que termina en un recap](media/cover.png)
 
-- **En la barra inferior**, cuántos espacios llevan un día completo sin actividad: amarillo, y rojo desde el quinto
-  día. Un clic abre el más antiguo.
-- **En el panel**, todos, del más antiguo al más reciente. Un clic abre uno; la X deja de avisar hasta que vuelva a
-  tener actividad.
-- No cuenta los bots de Orca ni la carpeta principal de cada repositorio, que es el proyecto mismo.
-- **Recap opcional**: Claude cierra sus respuestas en el chat con dónde quedó el trabajo y qué sigue, en tres niveles de
-  detalle. Viene apagado.
-- **11 idiomas**, los mismos de Orca.
+- **Tres niveles**: una frase, dos frases o unas viñetas con el objetivo, lo hecho y lo pendiente.
+- **Un botón en la barra inferior**: un clic cambia el nivel (`Rec.p` breve, `Recap` normal, `Recaap` detallado) y un doble
+  clic lo enciende o lo apaga. Viene apagado.
+- **Solo cuando sirve**: lo llevan las respuestas que usaron herramientas o avanzaron una tarea. Una respuesta directa, no.
+- **En tu idioma**: el recap sigue el de la conversación; el botón está en los 11 idiomas de Orca.
 
 ## Instalar
 
-En Orca, abre Ajustes → Plugins, busca **Loose Ends** e instálalo. O ejecuta
-`orca plugin install mfjramirezf/orca-loose-ends`.
+1. En Orca, abre Ajustes → Plugins, busca **Recap** e instálalo. O ejecuta `orca plugin install mfjramirezf/orca-recap`.
+2. Haz doble clic en **Recap** en la barra inferior.
+3. Abre un chat nuevo. Los que ya estaban abiertos hay que reabrirlos.
 
-Los avisos funcionan de inmediato. Para el recap, haz doble clic en **Recap** en la barra inferior y abre un chat nuevo;
-un clic cambia el nivel (`Rec.p` breve, `Recap` normal, `Recaap` detallado). El recap necesita
-[Node.js](https://nodejs.org) 18 o posterior y funciona con los chats de Claude en este equipo (no por SSH ni en WSL).
+Necesita [Node.js](https://nodejs.org) 18 o posterior y funciona con los chats de Claude en este equipo (no por SSH ni en WSL).
+El botón usa el idioma de tu equipo; puedes elegir otro en los ajustes del plugin.
 
 ## Qué hace en tu equipo
 
-- **Avisos**: cada 10 minutos le pregunta a Orca cuándo tuvo actividad cada espacio local. No llama a ningún modelo.
-- **Recap**: los plugins de Orca no pueden hablarle a Claude, así que al encenderlo se agrega un pequeño plugin de
-  Claude Code en `~/.claude/skills/orca-loose-ends`. No toca tus ajustes de Claude. El recap agrega unas líneas a las
-  respuestas, y esas gastan tokens.
-- **Datos**: tus elecciones quedan en `~/.loose-ends`. El plugin no envía nada a ninguna parte.
-- **Accesos**: `workspace:read` para saber la última actividad, `settings:own` para guardar tus elecciones y
-  `workspace:write` para abrir un espacio. Orca entrega ese último junto con renombrar y ocultar; el plugin solo abre.
+- **Claude**: los plugins de Orca no pueden hablarle a Claude, así que al encender el recap se agrega un pequeño plugin de
+  Claude Code en `~/.claude/skills/orca-recap`. No toca tus ajustes de Claude. En cada mensaje de un chat de Orca, ese
+  plugin le dice a Claude que quieres el recap y de qué largo.
+- **Tokens**: ese aviso y las líneas que Claude agrega a sus respuestas gastan tokens. Apagado, no gasta.
+- **Datos**: el interruptor y el nivel quedan en `~/.orca-recap`. El plugin no envía nada a ninguna parte.
+- **Accesos**: `settings:own`, para guardar tus elecciones.
 
 ## Quitar
 
-Desinstálalo desde Orca. Si habías encendido el recap, su plugin de Claude Code lo nota en tu siguiente mensaje
-en un chat de Orca y se borra solo.
+Desinstálalo desde Orca. Si habías encendido el recap, su plugin de Claude Code lo nota en tu siguiente mensaje en un
+chat de Orca y se borra solo.
+
+## Si el recap no aparece
+
+- El chat ya estaba abierto cuando lo encendiste: reábrelo.
+- Era una respuesta directa, sin herramientas: esas no llevan recap.
+- Los hooks están desactivados (`disableAllHooks`) o restringidos por tu organización: Recap no puede evitarlo.
+- Usas un `CLAUDE_CONFIG_DIR` propio, fuera de los perfiles de Orca: copia `~/.claude/skills/orca-recap` a su carpeta `skills`.

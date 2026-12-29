@@ -1,6 +1,6 @@
 {
-  "name": "orca-loose-ends",
+  "name": "orca-recap",
   "version": "1.0.0",
-  "description": "Lets Claude close its replies in Orca with a recap. Installed and removed by the Loose Ends plugin for Orca.",
-  "homepage": "https://github.com/mfjramirezf/orca-loose-ends"
+  "description": "Lets Claude close its replies in Orca with a recap. Installed and removed by the Recap plugin for Orca.",
+  "homepage": "https://github.com/mfjramirezf/orca-recap"
 }

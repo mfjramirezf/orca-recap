@@ -1,4 +1,4 @@
-// La conexión con Claude Code, compartida con el otro plugin (orca-hilo y orca-loose-ends). Orca no deja
+// La conexión con Claude Code, compartida con el otro plugin (orca-hilo y orca-recap). Orca no deja
 // que un plugin le hable a Claude, pero Claude carga solo los plugins que encuentra en `~/.claude/skills`:
 // aquí se copia la carpeta `claude/` a una propia. No se toca ningún archivo del usuario, y quitarla es
 // borrar lo que se copió.

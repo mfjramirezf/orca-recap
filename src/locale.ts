@@ -1,4 +1,4 @@
-// El idioma del panel. Compartido con el otro plugin (orca-hilo y orca-loose-ends).
+// El idioma de los textos. Es el mismo `src/panel/locale.ts` de orca-hilo y orca-loose-ends.
 
 /** El idioma disponible que corresponde a una etiqueta como «pt-BR» o «zh-TW»; inglés si no hay. */
 export function choose<T extends Record<'en' | 'zh-Hant', unknown>>(locale: string, languages: T): keyof T {

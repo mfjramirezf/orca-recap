@@ -1,42 +1,70 @@
 {
   "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
   "manifestVersion": 2,
-  "id": "loose-ends",
-  "name": "Loose Ends",
-  "version": "0.12.0",
-  "description": "Spots the workspaces you left hanging: after a day without activity they show up in the status bar and a panel, one click from being picked up again. Optional: Claude ends its replies with a short recap. In 11 languages.",
-  "author": { "name": "Marcos Ramírez F.", "url": "https://github.com/mfjramirezf" },
-  "repository": "https://github.com/mfjramirezf/orca-loose-ends",
-  "homepage": "https://github.com/mfjramirezf/orca-loose-ends#readme",
-  "license": "MIT AND OFL-1.1",
-  "cover": { "path": "media/cover.png", "alt": "A chat with the Loose ends panel listing six inactive workspaces and a red \"6 loose ends\" item in the status bar." },
+  "id": "recap",
+  "name": "Recap",
+  "version": "0.13.0",
+  "description": "Claude ends its replies in the chat with a short recap: where the work stands and what comes next, at three levels of detail. One click in the status bar changes the level, two turn it on or off. In 11 languages.",
+  "author": {
+    "name": "Marcos Ramírez F.",
+    "url": "https://github.com/mfjramirezf"
+  },
+  "repository": "https://github.com/mfjramirezf/orca-recap",
+  "homepage": "https://github.com/mfjramirezf/orca-recap#readme",
+  "license": "MIT",
+  "cover": {
+    "path": "media/cover.png",
+    "alt": "A chat whose last reply ends with a two-sentence recap: what is done and what comes next, with the Recap button in the status bar."
+  },
   "screenshots": [
-    { "path": "media/1-panel.png", "alt": "The Loose ends panel with red and yellow workspaces, one row hovered to show its dismiss button." },
-    { "path": "media/2-status-bar.png", "alt": "Close-up of the status bar with \"6 loose ends\" in red and a tooltip listing how long each workspace has been idle." },
-    { "path": "media/3-recap.png", "alt": "Three chat replies ending in a recap at short, normal and detailed levels, each with its status bar button." },
-    { "path": "media/4-languages.png", "alt": "The Loose ends panel, tooltip and status item in Spanish, Chinese, Japanese and German." },
-    { "path": "media/5-empty.png", "alt": "The empty Loose ends panel reading \"No loose ends\", with only the Recap button in the status bar." }
+    {
+      "path": "media/1-levels.png",
+      "alt": "The same reply ending in a recap at short, normal and detailed levels, each with its status bar button."
+    },
+    {
+      "path": "media/2-on-off.png",
+      "alt": "The status bar button off, with a pause icon, and on, each with the tooltip that explains its clicks."
+    },
+    {
+      "path": "media/3-languages.png",
+      "alt": "A recap, its tooltip and its button in Spanish, Chinese, Japanese and German."
+    }
   ],
-  "engines": { "orca": ">=1.4.248" },
+  "engines": {
+    "orca": ">=1.4.248"
+  },
   "execution": "trusted-worker",
   "pluginApi": 1,
   "main": "src/worker.ts",
   "contributes": {
     "commands": [
-      { "id": "toggle", "title": "Recap: turn on or off" },
-      { "id": "cycle-level", "title": "Recap: change level" },
-      { "id": "press", "title": "Recap: status bar button (click: level; double-click: on or off)" },
-      { "id": "open-oldest", "title": "Loose Ends: open the oldest one" }
+      {
+        "id": "toggle",
+        "title": "Recap: turn on or off"
+      },
+      {
+        "id": "cycle-level",
+        "title": "Recap: change level"
+      },
+      {
+        "id": "press",
+        "title": "Recap: status bar button (click: level; double-click: on or off)"
+      }
     ],
     "statusBarItems": [
-      { "id": "recap", "text": "Recap", "icon": "file-text", "tooltip": "Chat recap", "command": "press" },
-      { "id": "loose-ends", "text": "Loose ends", "icon": "warning", "tooltip": "Workspaces without activity for at least a day", "command": "open-oldest" }
+      {
+        "id": "recap",
+        "text": "Recap",
+        "icon": "file-text",
+        "tooltip": "Chat recap",
+        "command": "press"
+      }
     ],
     "settings": [
       {
         "key": "enabled",
         "title": "End Claude's replies with a recap",
-        "description": "Adds a small Claude Code plugin in ~/.claude/skills/orca-loose-ends. Applies to chats opened afterwards.",
+        "description": "Adds a small Claude Code plugin in ~/.claude/skills/orca-recap. Applies to chats opened afterwards.",
         "type": "boolean",
         "default": false
       },
@@ -44,12 +72,58 @@
         "key": "level",
         "title": "Recap level",
         "type": "string",
-        "enum": ["short", "normal", "detailed"],
-        "enumLabels": ["Short (1 sentence)", "Normal (2 sentences)", "Detailed (3 to 4 bullets)"],
+        "enum": [
+          "short",
+          "normal",
+          "detailed"
+        ],
+        "enumLabels": [
+          "Short (1 sentence)",
+          "Normal (2 sentences)",
+          "Detailed (3 to 4 bullets)"
+        ],
         "default": "normal"
+      },
+      {
+        "key": "language",
+        "title": "Language of the status bar button",
+        "description": "The recap itself is written in the language of the conversation.",
+        "type": "string",
+        "enum": [
+          "auto",
+          "en",
+          "es",
+          "zh",
+          "zh-Hant",
+          "ja",
+          "ko",
+          "pt",
+          "fr",
+          "de",
+          "ru",
+          "tr"
+        ],
+        "enumLabels": [
+          "Same as this computer",
+          "English",
+          "Español",
+          "简体中文",
+          "繁體中文",
+          "日本語",
+          "한국어",
+          "Português",
+          "Français",
+          "Deutsch",
+          "Русский",
+          "Türkçe"
+        ],
+        "default": "auto"
       }
-    ],
-    "panels": [{ "id": "loose-ends", "title": "Loose ends", "icon": "flag", "entry": "src/panel/index.html" }]
+    ]
   },
-  "capabilities": [{ "kind": "settings:own" }, { "kind": "workspace:read" }, { "kind": "workspace:write" }]
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    }
+  ]
 }

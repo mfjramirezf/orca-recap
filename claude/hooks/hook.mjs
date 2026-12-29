@@ -14,7 +14,7 @@ const LEVELS = {
     '3 to 4 bullets adding up to 400 characters: goal, done, pending and, at the end, the next step or the decision that awaits the user'
 }
 
-const path = join(process.env.LOOSE_ENDS_DIR ?? join(homedir(), '.loose-ends'), 'recap.json')
+const path = join(process.env.ORCA_RECAP_DIR ?? join(homedir(), '.orca-recap'), 'recap.json')
 
 function readState() {
   let raw
@@ -81,6 +81,6 @@ try {
   main()
 } catch (error) {
   // Código 1 no bloquea: el mensaje del usuario sigue su curso y el error queda en el registro.
-  process.stderr.write(`loose-ends: could not read ${path}: ${error.message}\n`)
+  process.stderr.write(`orca-recap: could not read ${path}: ${error.message}\n`)
   process.exitCode = 1
 }

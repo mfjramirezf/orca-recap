@@ -14,16 +14,15 @@ const saved = () => {
   return state
 }
 const mountWith = (settings: Record<string, string | boolean>) =>
-  mountWorker(main, { host: mockHost({ settings }) })
+  mountWorker(main, { host: mockHost({ settings: { language: 'es', ...settings } }) })
 
 beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), 'recap-chat-'))
-  process.env.LOOSE_ENDS_DIR = folder
+  process.env.ORCA_RECAP_DIR = folder
   process.env.ORCA_PLUGIN_CLAUDE_SKILLS = join(folder, 'skills')
-  writeFileSync(join(folder, 'locale'), 'es')
 })
 afterEach(() => {
-  delete process.env.LOOSE_ENDS_DIR
+  delete process.env.ORCA_RECAP_DIR
   delete process.env.ORCA_PLUGIN_CLAUDE_SKILLS
   rmSync(folder, { recursive: true })
 })
@@ -31,7 +30,7 @@ afterEach(() => {
 test('al iniciar publica el estado guardado', async () => {
   const worker = await mountWith({ enabled: true, level: 'detailed' })
   assert.deepEqual(saved(), { enabled: true, level: 'detailed' })
-  assert.deepEqual(readdirSync(folder).filter((name) => name !== 'skills'), ['locale', 'recap.json'])
+  assert.deepEqual(readdirSync(folder).filter((name) => name !== 'skills'), ['recap.json'])
   assert.deepEqual(worker.refusals, [])
   await worker.deactivate()
 })
@@ -89,13 +88,13 @@ test('un clic en curso no reenciende el recap al desactivar el plugin', async ()
 })
 
 test('si el archivo no se puede escribir, el ajuste no cambia', async () => {
-  const host = mockHost({ settings: { enabled: true, level: 'normal' } })
+  const host = mockHost({ settings: { enabled: true, level: 'normal', language: 'es' } })
   const worker = await mountWorker(main, { host })
   rmSync(join(folder, 'recap.json'))
   mkdirSync(join(folder, 'recap.json', 'ocupado'), { recursive: true })
   await assert.rejects(worker.command('toggle'))
   assert.equal(host.data().settings.enabled, true)
-  assert.deepEqual(readdirSync(folder).filter((name) => name !== 'skills'), ['locale', 'recap.json'])
+  assert.deepEqual(readdirSync(folder).filter((name) => name !== 'skills'), ['recap.json'])
 })
 
 test('la palabra de la barra cambia con el nivel', () => {
