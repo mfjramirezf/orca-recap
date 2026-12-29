@@ -5,7 +5,7 @@ where the work stands and what comes next.
 
 [Español](README.es.md)
 
-> **Beta.** It is young. [Report anything odd](https://github.com/mfjramirezf/orca-recap/issues).
+> **Beta.** It is young. [Report a problem](https://github.com/mfjramirezf/orca-recap/issues/new?template=problem.yml).
 
 ![A chat reply that ends in a recap](media/cover.png)
 

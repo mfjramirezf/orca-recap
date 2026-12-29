@@ -5,7 +5,7 @@ breve: dónde quedó el trabajo y qué sigue.
 
 [English](README.md)
 
-> **Beta.** Es nuevo. [Cuéntanos si ves algo raro](https://github.com/mfjramirezf/orca-recap/issues).
+> **Beta.** Es nuevo. [Reporta un problema](https://github.com/mfjramirezf/orca-recap/issues/new?template=problem.yml).
 
 ![Una respuesta que termina en un recap](media/cover.png)
 
