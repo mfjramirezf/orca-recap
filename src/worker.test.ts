@@ -39,7 +39,7 @@ test('el interruptor apaga y enciende sin perder el nivel', async () => {
   const worker = await mountWith({ enabled: true, level: 'short' })
   assert.equal(await worker.command('toggle'), 'Recap apagado (nivel breve al encenderlo)')
   assert.deepEqual(saved(), { enabled: false, level: 'short' })
-  assert.equal(await worker.command('toggle'), 'Recap encendido, nivel breve. Rige en los chats que abras desde ahora.')
+  assert.equal(await worker.command('toggle'), 'Recap encendido, nivel breve. Rige desde tu próximo mensaje. Si un chat ya estaba abierto cuando instalaste Recap, reábrelo.')
   assert.deepEqual(saved(), { enabled: true, level: 'short' })
   await worker.deactivate()
 })
@@ -97,6 +97,18 @@ test('si el archivo no se puede escribir, el ajuste no cambia', async () => {
   assert.deepEqual(readdirSync(folder).filter((name) => name !== 'skills'), ['recap.json'])
 })
 
+test('si el ajuste no se puede guardar, el recap vuelve a como estaba', async () => {
+  const host = mockHost({ settings: { enabled: false, level: 'normal', language: 'es' } })
+  const refuse = async () => { throw new Error('sin espacio') }
+  const worker = await mountWorker({
+    default: (orca) => main.default({ ...orca, settings: { ...orca.settings, set: refuse } }),
+    deactivate: main.deactivate
+  }, { host })
+  await assert.rejects(worker.command('toggle'))
+  assert.deepEqual(saved(), { enabled: false, level: 'normal' })
+  await worker.deactivate()
+})
+
 test('la palabra de la barra cambia con el nivel', () => {
   assert.equal(label({ enabled: true, level: 'short' }), 'Rec.p')
   assert.equal(label({ enabled: true, level: 'normal' }), 'Recap')
@@ -127,4 +139,12 @@ test('doble clic en el botón enciende o apaga sin cambiar el nivel', async () =
 test('sin ajustes guardados rige apagado y normal', () => {
   assert.deepEqual(toState({}), { enabled: false, level: 'normal' })
   assert.deepEqual(toState({ level: 'otro' }), { enabled: false, level: 'normal' })
+})
+
+test('el formulario para reportar un problema propone la versión actual', () => {
+  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+  const { version } = JSON.parse(read('orca-plugin.json'))
+  const form = read('.github/ISSUE_TEMPLATE/problem.yml')
+  assert.ok(form.includes(`The latest is ${version}.`))
+  assert.match(form, new RegExp(`options:\\s+- ${version.replaceAll('.', '\\.')} \\(latest\\)`))
 })

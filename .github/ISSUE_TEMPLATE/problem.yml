@@ -1,0 +1,39 @@
+name: Report a problem
+description: Tell us what went wrong. It takes a minute.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in any language. / Escribe en el idioma que quieras.
+
+        Reports are public: leave out anything private, also in screenshots.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: What you did and what you saw. You can paste or drop a screenshot here.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: Recap version
+      description: The latest is 0.14.0. If you are not sure, leave it selected. To check yours, open Settings → Plugins in Orca.
+      options:
+        - 0.14.0 (latest)
+        - An earlier version
+      default: 0
+    validations:
+      required: true

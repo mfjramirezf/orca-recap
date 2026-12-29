@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { installedAt, shownFolder, writeWhole } from './claude'
+import { installedAt, writeWhole } from './claude'
 import type { messagesFor } from './messages'
 import { fill } from './locale.ts'
 
@@ -41,9 +41,9 @@ export function describe(state: RecapState, say: Messages): string {
 export const TOOLTIP_LIMIT = 256
 export const clip = (text: string, limit = TOOLTIP_LIMIT) => (text.length > limit ? `${text.slice(0, limit - 1)}…` : text)
 
-/** El texto del botón al pasar el mouse. Antes de encender dice qué se agrega a Claude y dónde. */
+/** El texto del botón al pasar el mouse. Apagado, dice qué hace el recap. */
 export function hint(state: RecapState, say: Messages): string {
-  return clip(`${describe(state, say)}\n${fill(state.enabled ? say.clickOn : say.clickOff, { path: shownFolder() })}`)
+  return clip(`${describe(state, say)}\n${state.enabled ? say.clickOn : say.clickOff}`)
 }
 
 /**
@@ -52,7 +52,12 @@ export function hint(state: RecapState, say: Messages): string {
  * hook notar que el plugin se desinstaló.
  */
 export function writeState(state: RecapState, owner: string): void {
-  writeWhole(statePath(), `${JSON.stringify({ enabled: state.enabled, level: state.level, owner, home: installedAt() })}\n`)
+  try {
+    writeWhole(statePath(), `${JSON.stringify({ enabled: state.enabled, level: state.level, owner, home: installedAt() })}\n`)
+  } catch (error) {
+    if (state.enabled) throw error
+    rmSync(statePath(), { force: true }) // sin espacio no se puede anotar el apagado, pero sin archivo el hook calla
+  }
 }
 
 /** Qué copia del plugin escribió el archivo por última vez; null si no existe o no se puede leer. */

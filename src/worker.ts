@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { OrcaWorkerApi } from 'orca/worker'
-import { connect, shownFolder, updateConnection } from './claude'
+import { connect, shownFolder } from './claude'
 import { fill } from './locale.ts'
 import { messagesFor } from './messages'
 import { chosenLocale, describe, hint, label, look, nextLevel, stateOwner, toState, writeState, type RecapState } from './state'
@@ -39,26 +39,39 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     if (closed) return // `deactivate` ya dejó el recap apagado
     writeState(state, instance)
     current = state
-    await orca.host.call('statusBar.update', {
-      id: 'recap',
-      text: label(state),
-      ...look(state),
-      tooltip: hint(state, say)
-    })
+    // Si la barra no responde, el recap y el ajuste igual tienen que quedar de acuerdo.
+    await orca.host
+      .call('statusBar.update', { id: 'recap', text: label(state), ...look(state), tooltip: hint(state, say) })
+      .catch((error: unknown) => orca.log(`Could not update the status bar: ${String(error)}`))
+  }
+  /** Primero el archivo y después el ajuste; si el segundo falla, el primero vuelve atrás. */
+  const save = async (before: RecapState, state: RecapState, key: 'enabled' | 'level'): Promise<void> => {
+    await publish(state)
+    try {
+      await orca.settings.set(key, state[key])
+    } catch (error) {
+      await publish(before)
+      throw error
+    }
   }
 
-  /** Encender pone la pieza de Claude, si falta. Devuelve por qué no se pudo; null si está. */
-  const prepare = async (state: RecapState): Promise<string | null> => {
-    const failure = state.enabled ? await connect() : null
+  /**
+   * Pone la pieza de Claude, o la actualiza. Va también con el recap apagado: Claude carga sus plugins al
+   * abrir el chat, así que solo si ya está ahí se puede encender a mitad de una conversación.
+   * Devuelve por qué no se pudo; null si está.
+   */
+  const prepare = async (): Promise<string | null> => {
+    const failure = await connect()
     if (failure === null) return null
     return failure === 'node-missing' ? say.nodeMissing : fill(say.folderTaken, { path: shownFolder() })
   }
   /** Lo que dicen los ajustes; si no se puede cumplir, el recap queda apagado también ahí. */
   const applySettings = async (): Promise<void> => {
     const state = await readState()
-    const failure = await prepare(state)
+    const failure = await prepare()
     if (failure === null) return publish(state)
     orca.log(failure)
+    if (!state.enabled) return publish(state)
     await publish({ ...state, enabled: false })
     await orca.settings.set('enabled', false)
   }
@@ -67,11 +80,9 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     enqueue(async () => {
       const before = await readState()
       const state = { ...before, enabled: !before.enabled }
-      const failure = await prepare(state)
+      const failure = state.enabled ? await prepare() : null
       if (failure !== null) return failure
-      // Primero el archivo: si no se puede escribir, el ajuste queda como estaba.
-      await publish(state)
-      await orca.settings.set('enabled', state.enabled)
+      await save(before, state, 'enabled')
       return state.enabled ? `${describe(state, say)}. ${say.reopen}` : describe(state, say)
     })
 
@@ -79,8 +90,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     enqueue(async () => {
       const before = await readState()
       const state = { ...before, level: nextLevel(before.level) }
-      await publish(state)
-      await orca.settings.set('level', state.level)
+      await save(before, state, 'level')
       return describe(state, say)
     })
 
@@ -112,10 +122,7 @@ export default async function activate(orca: OrcaWorkerApi): Promise<void> {
     )
   })
 
-  await enqueue(async () => {
-    updateConnection()
-    await applySettings()
-  })
+  await enqueue(applySettings)
 }
 
 /** Sin plugin no hay interruptor a la vista, así que el recap también se apaga. */

@@ -3,12 +3,23 @@
 Recap and [Loose Ends](https://github.com/mfjramirezf/orca-loose-ends) were a single plugin until 0.12.0, so they share the
 history up to there.
 
-Versions before 0.13.0 were personal builds, renumbered here from their original 1.x and 2.x. Dates and changes are the
-real ones. Only 0.13.0 and later are published.
+Versions before 0.14.0 were personal builds, renumbered here from their original 1.x and 2.x. Dates and changes are the
+real ones. Only 0.14.0 and later are published.
 
-## 0.13.0 — 2026-12-29
+## 0.14.0 — 2026-12-29
 
 First public version (beta).
+
+- The recap can be turned on in the middle of a chat: what Claude needs is there from the installation, silent until then.
+- Turning it off in the middle of a chat tells Claude once, so it does not go on out of habit.
+
+## 0.13.1 — 2026-12-29
+
+- Replies whose exact format you set, such as only JSON, carry no recap.
+- The setting and what Claude hears no longer disagree if saving fails.
+- Uninstalling removes only what Recap put there.
+
+## 0.13.0 — 2026-12-29
 
 - A plugin of its own, with only the recap.
 - The language of the status bar button can be chosen in the settings.

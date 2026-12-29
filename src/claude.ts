@@ -99,25 +99,35 @@ async function nodeRuns(): Promise<boolean> {
 }
 
 export async function connect(): Promise<ConnectFailure | null> {
-  if (!connected()) {
-    if (!(await nodeRuns())) return 'node-missing'
-    if (existsSync(claudeFolder()) || hasLinks()) return 'folder-taken'
+  if (connected()) {
+    copyFiles()
+    return null
   }
-  copyFiles()
+  if (!(await nodeRuns())) return 'node-missing'
+  if (existsSync(claudeFolder()) || hasLinks()) return 'folder-taken'
+  try {
+    copyFiles()
+  } catch (error) {
+    removeFiles() // a medio copiar, la carpeta parecería ajena en el próximo intento
+    throw error
+  }
   return null
 }
 
 /** Borra solo lo que se copió; si alguien dejó algo más en la carpeta, se conserva. */
-export function disconnect(): void {
-  if (!connected()) return
+function removeFiles(): void {
   for (const file of FILES) rmSync(join(claudeFolder(), file), { force: true })
   for (const folder of ['.claude-plugin', 'hooks', '.']) {
     try {
       rmdirSync(join(claudeFolder(), folder))
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOTEMPTY') throw error
+      if (!['ENOTEMPTY', 'ENOENT'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error
     }
   }
+}
+
+export function disconnect(): void {
+  if (connected()) removeFiles()
 }
 
 /**
