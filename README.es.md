@@ -32,8 +32,8 @@ El botón usa el idioma de tu equipo; puedes elegir otro en los ajustes del plug
   Claude Code en `~/.claude/skills/orca-recap`. No hace nada hasta que enciendas el recap. No toca tus ajustes de Claude. Recap administra esa carpeta: lo que
   edites ahí se sobrescribe. En cada mensaje de un chat de Orca, ese
   plugin le dice a Claude que quieres el recap y de qué largo.
-- **Tokens**: ese aviso y las líneas que Claude agrega a sus respuestas gastan tokens. Apagado, no gasta.
-- **Datos**: el interruptor y el nivel quedan en `~/.orca-recap`. El plugin no envía nada a ninguna parte.
+- **Tokens**: ese aviso y las líneas que Claude agrega a sus respuestas gastan tokens. Apagado, no gasta, salvo una frase que se lo avisa a los chats que lo llevaban.
+- **Datos**: el interruptor, el nivel y qué chats llevan el recap (su identificador, por un mes) quedan en `~/.orca-recap`. El plugin no envía nada a ninguna parte.
 - **Accesos**: `settings:own`, para guardar tus elecciones.
 
 ## Quitar

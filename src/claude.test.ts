@@ -21,10 +21,10 @@ afterEach(() => {
 })
 
 /** Corre la copia puesta en la carpeta de Claude, como la correría Claude. */
-const hear = (entrypoint = 'orca') =>
+const hear = (entrypoint = 'orca', session = 'chat-1') =>
   execFileSync('node', [join(claudeFolder(), 'hooks', 'hook.mjs')], {
     env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: entrypoint },
-    input: '{}',
+    input: JSON.stringify({ session_id: session }),
     encoding: 'utf8'
   })
 
@@ -37,6 +37,9 @@ test('la pieza de Claude está desde que se instala, calla con el recap apagado 
     assert.match(hear(), /a single sentence/)
     assert.equal(hear('cli'), '')
     await worker.command('toggle')
+    // Al apagarlo se le dice una vez, y solo a la conversación que lo tenía.
+    assert.equal(hear('orca', 'chat-2'), '')
+    assert.match(hear(), /turned the chat recap off/)
     assert.equal(hear(), '')
   } finally {
     await worker.deactivate()

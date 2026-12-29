@@ -32,8 +32,8 @@ The button uses your computer's language; choose another in the plugin's setting
   `~/.claude/skills/orca-recap`. It stays silent until you turn the recap on. Your Claude settings are not touched. Recap manages that folder: edits made
   there are overwritten. On each message in an Orca chat, that plugin
   tells Claude that you want the recap and how long.
-- **Tokens**: that note and the lines Claude adds to its replies use tokens. Turned off, it uses none.
-- **Data**: the switch and the level live in `~/.orca-recap`. The plugin sends nothing anywhere.
+- **Tokens**: that note and the lines Claude adds to its replies use tokens. Turned off, it uses none, except for one line telling the chats that had it.
+- **Data**: the switch, the level and which chats have the recap (their ID, for a month) live in `~/.orca-recap`. The plugin sends nothing anywhere.
 - **Access**: `settings:own`, to keep your choices.
 
 ## Remove

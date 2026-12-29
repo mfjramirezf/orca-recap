@@ -11,6 +11,7 @@ real ones. Only 0.14.0 and later are published.
 First public version (beta).
 
 - The recap can be turned on in the middle of a chat: what Claude needs is there from the installation, silent until then.
+- Turning it off in the middle of a chat tells Claude once, so it does not go on out of habit.
 
 ## 0.13.1 — 2026-12-29
 
