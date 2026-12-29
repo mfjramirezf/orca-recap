@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { installedAt, shownFolder, writeWhole } from './claude'
@@ -52,7 +52,12 @@ export function hint(state: RecapState, say: Messages): string {
  * hook notar que el plugin se desinstaló.
  */
 export function writeState(state: RecapState, owner: string): void {
-  writeWhole(statePath(), `${JSON.stringify({ enabled: state.enabled, level: state.level, owner, home: installedAt() })}\n`)
+  try {
+    writeWhole(statePath(), `${JSON.stringify({ enabled: state.enabled, level: state.level, owner, home: installedAt() })}\n`)
+  } catch (error) {
+    if (state.enabled) throw error
+    rmSync(statePath(), { force: true }) // sin espacio no se puede anotar el apagado, pero sin archivo el hook calla
+  }
 }
 
 /** Qué copia del plugin escribió el archivo por última vez; null si no existe o no se puede leer. */

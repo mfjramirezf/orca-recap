@@ -66,7 +66,7 @@ test('si el plugin se desinstaló sin aviso, la pieza calla y se borra sola', as
   // Un manifiesto que no es el nuestro: no se toca nada.
   const manifest = join(claudeFolder(), '.claude-plugin', 'plugin.json')
   const ours = readFileSync(manifest, 'utf8')
-  writeFileSync(manifest, '{"name":"otro"}')
+  writeFileSync(manifest, JSON.stringify({ ...JSON.parse(ours), name: 'otro' }))
   assert.equal(hear(), '')
   assert.equal(existsSync(manifest), true)
   writeFileSync(manifest, ours)

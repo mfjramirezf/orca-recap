@@ -11,7 +11,7 @@ real ones. Only 0.13.1 and later are published.
 First public version (beta).
 
 - Replies whose exact format you set, such as only JSON, carry no recap.
-- The button, the setting and what Claude hears no longer disagree if saving fails.
+- The setting and what Claude hears no longer disagree if saving fails.
 - Uninstalling removes only what Recap put there.
 
 ## 0.13.0 — 2026-12-29

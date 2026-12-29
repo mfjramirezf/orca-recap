@@ -24,7 +24,12 @@ function readState() {
     if (error.code === 'ENOENT') return null // el plugin todavía no escribió nada
     throw error
   }
-  const state = JSON.parse(raw)
+  let state = null
+  try {
+    state = JSON.parse(raw)
+  } catch {
+    // queda en null: el error de JSON repetiría el contenido en el registro
+  }
   if (typeof state?.enabled !== 'boolean' || !Object.hasOwn(LEVELS, state.level)) {
     throw new Error('unknown content')
   }
@@ -32,6 +37,7 @@ function readState() {
 }
 
 /** Lo que identifica a esta pieza en su manifiesto. */
+const NAME = 'orca-recap'
 const HOMEPAGE = 'https://github.com/mfjramirezf/orca-recap'
 
 /** Si el plugin se desinstaló, esta copia se borra sola: Orca no avisa al desinstalar. */
@@ -40,7 +46,8 @@ function removeItself() {
   const folder = dirname(dirname(process.argv[1]))
   // Con un enlace de por medio, borrar aquí borraría en otra parte.
   if (['.', '.claude-plugin', 'hooks'].some((part) => lstatSync(join(folder, part)).isSymbolicLink())) return
-  if (JSON.parse(readFileSync(join(folder, '.claude-plugin', 'plugin.json'), 'utf8')).homepage !== HOMEPAGE) return // no es la nuestra
+  const found = JSON.parse(readFileSync(join(folder, '.claude-plugin', 'plugin.json'), 'utf8'))
+  if (found.name !== NAME || found.homepage !== HOMEPAGE) return // no es la nuestra
   for (const file of ['.claude-plugin/plugin.json', 'hooks/hooks.json', 'hooks/hook.mjs']) {
     rmSync(join(folder, file), { force: true })
   }

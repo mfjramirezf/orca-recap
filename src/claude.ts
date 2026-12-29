@@ -108,24 +108,26 @@ export async function connect(): Promise<ConnectFailure | null> {
   try {
     copyFiles()
   } catch (error) {
-    // La carpeta no existía: a medio copiar parecería ajena en el próximo intento.
-    rmSync(claudeFolder(), { recursive: true, force: true })
+    removeFiles() // a medio copiar, la carpeta parecería ajena en el próximo intento
     throw error
   }
   return null
 }
 
 /** Borra solo lo que se copió; si alguien dejó algo más en la carpeta, se conserva. */
-export function disconnect(): void {
-  if (!connected()) return
+function removeFiles(): void {
   for (const file of FILES) rmSync(join(claudeFolder(), file), { force: true })
   for (const folder of ['.claude-plugin', 'hooks', '.']) {
     try {
       rmdirSync(join(claudeFolder(), folder))
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOTEMPTY') throw error
+      if (!['ENOTEMPTY', 'ENOENT'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error
     }
   }
+}
+
+export function disconnect(): void {
+  if (connected()) removeFiles()
 }
 
 /**

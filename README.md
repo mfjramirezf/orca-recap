@@ -38,7 +38,8 @@ The button uses your computer's language; choose another in the plugin's setting
 ## Remove
 
 Uninstall it from Orca. If you had turned the recap on, its Claude Code plugin notices on your next message in an Orca
-chat and deletes itself.
+chat and deletes itself. If you installed it from a local folder that stays on disk, delete `~/.claude/skills/orca-recap`
+yourself.
 
 ## If the recap does not appear
 
@@ -51,8 +52,7 @@ chat and deletes itself.
 ## Development
 
 TypeScript with no build step. `npm install`, `orca plugin types .`, then `npm run typecheck`, `orca plugin test .`
-and `orca plugin validate .`. When installed from a local folder that stays on disk, uninstalling is not
-noticed: delete `~/.claude/skills/orca-recap` yourself. `src/claude.ts` is shared with [Hilo](https://github.com/mfjramirezf/orca-hilo), and
+and `orca plugin validate .`. `src/claude.ts` is shared with [Hilo](https://github.com/mfjramirezf/orca-hilo), and
 `src/locale.ts` with Hilo and [Loose Ends](https://github.com/mfjramirezf/orca-loose-ends): a change goes in all of them.
 
 Texts are in `src/messages.ts`. Corrections from native speakers are very welcome.

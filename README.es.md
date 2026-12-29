@@ -38,7 +38,8 @@ El botón usa el idioma de tu equipo; puedes elegir otro en los ajustes del plug
 ## Quitar
 
 Desinstálalo desde Orca. Si habías encendido el recap, su plugin de Claude Code lo nota en tu siguiente mensaje en un
-chat de Orca y se borra solo.
+chat de Orca y se borra solo. Si lo instalaste desde una carpeta local que sigue en el disco, borra tú
+`~/.claude/skills/orca-recap`.
 
 ## Si el recap no aparece
 
